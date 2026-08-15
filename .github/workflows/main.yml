@@ -145,6 +145,40 @@ jobs:
           path: ${{ matrix.app }}/bin/publish/
           if-no-files-found: error
 
+  pack-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      actions: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+
+      - name: Install Android Workload
+        run: dotnet workload install android
+
+      - name: Publish Android app
+        run: >
+          dotnet publish DiscordChatExporter.Android
+          -p:Version=${{ github.ref_type == 'tag' && github.ref_name || format('999.9.9-ci-{0}', github.sha) }}
+          -p:CSharpier_Bypass=true
+          -p:EncryptionSalt=${{ secrets.ENCRYPTION_SALT || 'HimalayanPinkSalt' }}
+          --output DiscordChatExporter.Android/bin/publish/
+          --configuration Release
+
+      - name: Upload app binaries
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: DiscordChatExporter.Android
+          path: DiscordChatExporter.Android/bin/publish/
+          if-no-files-found: error
+
   release:
     if: ${{ github.ref_type == 'tag' }}
 
@@ -152,6 +186,7 @@ jobs:
       - format
       - test
       - pack
+      - pack-android
 
     runs-on: ubuntu-latest
     timeout-minutes: 10
