@@ -12,5 +12,6 @@
   <Project Path="DiscordChatExporter.Cli.Tests/DiscordChatExporter.Cli.Tests.csproj" />
   <Project Path="DiscordChatExporter.Cli/DiscordChatExporter.Cli.csproj" />
   <Project Path="DiscordChatExporter.Core/DiscordChatExporter.Core.csproj" />
+  <Project Path="DiscordChatExporter.Gui.Android/DiscordChatExporter.Gui.Android.csproj" />
   <Project Path="DiscordChatExporter.Gui/DiscordChatExporter.Gui.csproj" />
 </Solution>
