@@ -100,12 +100,12 @@ public partial class App : Application, IDisposable
         // Load settings
         _settingsService.Load();
 
-        // Initialize and configure the main window
+        // Initialize and configure the main window or view
+        var viewManager = _services.GetRequiredService<ViewManager>();
+        var viewModelManager = _services.GetRequiredService<ViewModelManager>();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var viewManager = _services.GetRequiredService<ViewManager>();
-            var viewModelManager = _services.GetRequiredService<ViewModelManager>();
-
             desktop.MainWindow = viewManager.TryBindWindow(viewModelManager.GetMainViewModel());
 
             // Although `App.Dispose()` is invoked from `Program.Main(...)`, on some platforms
@@ -113,6 +113,10 @@ public partial class App : Application, IDisposable
             // handler to ensure timely disposal as a safeguard.
             // https://github.com/Tyrrrz/YoutubeDownloader/issues/795
             desktop.Exit += (_, _) => Dispose();
+        }
+        else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
+        {
+            singleView.MainView = viewManager.TryBindView(viewModelManager.GetMainViewModel());
         }
 
         // Initialize the theme for the first time; must be done after the main window is created
